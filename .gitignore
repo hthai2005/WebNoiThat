@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+ENV/
+
+# Environment
+.env
+!.env.example
+
+# Uploads (do not commit user uploads)
+backend/uploads/products/*
+backend/uploads/rooms/*
+!backend/uploads/products/.gitkeep
+!backend/uploads/rooms/.gitkeep
+
+# Alembic versions (commit these!)
+# backend/alembic/versions/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.next/
+frontend/build/
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# OS
+.DS_Store
+Thumbs.db
+
