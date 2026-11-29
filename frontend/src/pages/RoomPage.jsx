@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import api from '../services/api'
 import { useCatalog } from '../context/CatalogContext'
 import ProductCard from '../components/product/ProductCard'
+import Reveal from '../components/ui/Reveal'
 import { ImageFallback } from '../components/ui/ProductVisual'
 import { ProductCardSkeleton } from '../components/ui/Skeleton'
 import { mediaUrl } from '../utils/media'
@@ -139,8 +140,10 @@ export default function RoomPage() {
           <p className="text-muted">Phòng này chưa có sản phẩm phù hợp.</p>
         )}
         <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {products.map((product, index) => (
+            <Reveal key={product.id} delay={(index % 3) * 60}>
+              <ProductCard product={product} />
+            </Reveal>
           ))}
         </div>
       </section>

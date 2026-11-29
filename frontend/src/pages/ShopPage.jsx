@@ -4,6 +4,7 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import api from '../services/api'
 import { useCatalog } from '../context/CatalogContext'
 import ProductCard from '../components/product/ProductCard'
+import Reveal from '../components/ui/Reveal'
 import { ProductCardSkeleton } from '../components/ui/Skeleton'
 
 const PRICE_RANGES = [
@@ -231,7 +232,11 @@ export default function ShopPage() {
           </p>
         )}
         {status === 'ready' &&
-          data.items.map((product) => <ProductCard key={product.id} product={product} />)}
+          data.items.map((product, index) => (
+            <Reveal key={product.id} delay={(index % 3) * 60}>
+              <ProductCard product={product} />
+            </Reveal>
+          ))}
       </div>
 
       {status === 'ready' && totalPages > 1 && (

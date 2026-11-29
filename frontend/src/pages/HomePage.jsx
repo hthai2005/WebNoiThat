@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import api from '../services/api'
 import { useRooms } from '../context/CatalogContext'
 import ProductCard from '../components/product/ProductCard'
+import Reveal from '../components/ui/Reveal'
 import { ImageFallback } from '../components/ui/ProductVisual'
 import { ProductCardSkeleton, RoomCardSkeleton } from '../components/ui/Skeleton'
 import { mediaUrl } from '../utils/media'
@@ -77,15 +78,17 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-28">
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Shop by Room</p>
-            <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Chọn theo không gian</h2>
+        <Reveal>
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Shop by Room</p>
+              <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Chọn theo không gian</h2>
+            </div>
+            <Link to="/shop" className="hidden text-[11px] tracking-[0.2em] text-wood uppercase sm:inline">
+              Xem tất cả
+            </Link>
           </div>
-          <Link to="/shop" className="hidden text-[11px] tracking-[0.2em] text-wood uppercase sm:inline">
-            Xem tất cả
-          </Link>
-        </div>
+        </Reveal>
 
         <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5 lg:gap-5">
           {roomsStatus === 'loading' &&
@@ -99,22 +102,24 @@ export default function HomePage() {
           {rooms.map((room, index) => {
             const banner = mediaUrl(room.banner_image)
             return (
-              <Link key={room.id} to={`/rooms/${room.slug}`} className="group block">
-                <div className="relative aspect-[3/4] overflow-hidden" style={{ background: ROOM_WASH[index % ROOM_WASH.length] }}>
-                  {banner ? (
-                    <img
-                      src={banner}
-                      alt={room.name}
-                      className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <span className="absolute top-4 left-4 font-serif text-5xl text-ink/15">{String(index + 1).padStart(2, '0')}</span>
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/45 to-transparent p-4">
-                    <h3 className="font-serif text-2xl text-ivory">{room.name}</h3>
+              <Reveal key={room.id} delay={index * 70}>
+                <Link to={`/rooms/${room.slug}`} className="group block">
+                  <div className="relative aspect-[3/4] overflow-hidden" style={{ background: ROOM_WASH[index % ROOM_WASH.length] }}>
+                    {banner ? (
+                      <img
+                        src={banner}
+                        alt={room.name}
+                        className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <span className="absolute top-4 left-4 font-serif text-5xl text-ink/15">{String(index + 1).padStart(2, '0')}</span>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/45 to-transparent p-4">
+                      <h3 className="font-serif text-2xl text-ivory">{room.name}</h3>
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </Reveal>
             )
           })}
         </div>
@@ -122,10 +127,12 @@ export default function HomePage() {
 
       <section className="bg-cream">
         <div className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-28">
-          <div className="max-w-xl">
-            <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Featured Pieces</p>
-            <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Sản phẩm nổi bật</h2>
-          </div>
+          <Reveal>
+            <div className="max-w-xl">
+              <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Featured Pieces</p>
+              <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Sản phẩm nổi bật</h2>
+            </div>
+          </Reveal>
           <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {productStatus === 'loading' &&
               Array.from({ length: 4 }).map((_, index) => <ProductCardSkeleton key={index} />)}
@@ -135,35 +142,41 @@ export default function HomePage() {
             {productStatus === 'ready' && products.length === 0 && (
               <p className="text-muted sm:col-span-2 lg:col-span-4">Bộ sưu tập đang được chuẩn bị.</p>
             )}
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {products.map((product, index) => (
+              <Reveal key={product.id} delay={(index % 4) * 70}>
+                <ProductCard product={product} />
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       <section className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-20 lg:grid-cols-2 lg:px-10 lg:py-28">
-        <div className="aspect-[5/4] bg-[#E7DDD2] p-8 sm:p-12">
-          <p className="font-serif text-6xl leading-none text-ink/80 sm:text-7xl">Atelier</p>
-          <p className="mt-8 max-w-xs text-sm leading-relaxed text-muted">
-            Một buổi trao đổi ngắn để hiểu ánh sáng, vật liệu và cách bạn thực sự sống trong nhà.
-          </p>
-        </div>
-        <div className="lg:pl-8">
-          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Interior Consultation</p>
-          <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl">
-            Đặt lịch tư vấn thiết kế không gian.
-          </h2>
-          <p className="mt-5 max-w-md leading-relaxed text-muted">
-            Chia sẻ phòng bạn muốn làm mới, ngân sách và ngày thuận tiện. Đội ngũ HTTT05 sẽ phản hồi để sắp xếp buổi gặp.
-          </p>
-          <Link
-            to="/consultation"
-            className="mt-8 inline-flex border border-ink px-7 py-3.5 text-[12px] tracking-[0.22em] uppercase transition hover:bg-ink hover:text-ivory"
-          >
-            Đặt lịch tư vấn
-          </Link>
-        </div>
+        <Reveal>
+          <div className="aspect-[5/4] bg-[#E7DDD2] p-8 sm:p-12">
+            <p className="font-serif text-6xl leading-none text-ink/80 sm:text-7xl">Atelier</p>
+            <p className="mt-8 max-w-xs text-sm leading-relaxed text-muted">
+              Một buổi trao đổi ngắn để hiểu ánh sáng, vật liệu và cách bạn thực sự sống trong nhà.
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delay={120}>
+          <div className="lg:pl-8">
+            <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Interior Consultation</p>
+            <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl">
+              Đặt lịch tư vấn thiết kế không gian.
+            </h2>
+            <p className="mt-5 max-w-md leading-relaxed text-muted">
+              Chia sẻ phòng bạn muốn làm mới, ngân sách và ngày thuận tiện. Đội ngũ HTTT05 sẽ phản hồi để sắp xếp buổi gặp.
+            </p>
+            <Link
+              to="/consultation"
+              className="mt-8 inline-flex border border-ink px-7 py-3.5 text-[12px] tracking-[0.22em] uppercase transition hover:bg-ink hover:text-ivory"
+            >
+              Đặt lịch tư vấn
+            </Link>
+          </div>
+        </Reveal>
       </section>
     </div>
   )
