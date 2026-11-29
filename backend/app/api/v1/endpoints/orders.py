@@ -122,11 +122,14 @@ def list_all_orders(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     status: Optional[OrderStatus] = None,
+    payment_status: Optional[PaymentStatus] = None,
     db: Session = Depends(get_db),
 ):
     q = db.query(Order).options(selectinload(Order.items)).order_by(Order.created_at.desc())
     if status:
         q = q.filter(Order.status == status)
+    if payment_status:
+        q = q.filter(Order.payment_status == payment_status)
     total = q.count()
     orders = q.offset((page - 1) * page_size).limit(page_size).all()
     return PaginatedOrders(total=total, page=page, page_size=page_size, items=orders)
@@ -147,7 +150,28 @@ def get_order(
 @router.patch("/{order_id}/status", response_model=OrderRead, dependencies=[Depends(get_current_admin)])
 def update_order_status(order_id: int, payload: OrderStatusUpdate, db: Session = Depends(get_db)):
     order = _load_order(db, order_id)
-    order.status = payload.status
+    prev_status = order.status
+    next_status = payload.status
+
+    # Restore stock when cancelling an active order
+    if prev_status != OrderStatus.cancelled and next_status == OrderStatus.cancelled:
+        for item in order.items:
+            product = db.get(Product, item.product_id)
+            if product:
+                product.stock_quantity += item.quantity
+    # Re-deduct stock if un-cancelling an order
+    elif prev_status == OrderStatus.cancelled and next_status != OrderStatus.cancelled:
+        for item in order.items:
+            product = db.get(Product, item.product_id)
+            if product:
+                if product.stock_quantity < item.quantity:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Insufficient stock to reactivate order for '{product.name}'",
+                    )
+                product.stock_quantity -= item.quantity
+
+    order.status = next_status
     db.commit()
     return _load_order(db, order_id)
 

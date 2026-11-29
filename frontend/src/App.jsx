@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { CatalogProvider } from './context/CatalogContext'
 import MainLayout from './components/layout/MainLayout'
+import AdminLayout from './components/admin/AdminLayout'
 import HomePage from './pages/HomePage'
 import ShopPage from './pages/ShopPage'
 import RoomPage from './pages/RoomPage'
@@ -14,7 +15,11 @@ import RegisterPage from './pages/RegisterPage'
 import AccountPage from './pages/AccountPage'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
-import AdminPage from './pages/AdminPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminProductsPage from './pages/admin/AdminProductsPage'
+import AdminRoomsPage from './pages/admin/AdminRoomsPage'
+import AdminOrdersPage from './pages/admin/AdminOrdersPage'
+import AdminConsultationsPage from './pages/admin/AdminConsultationsPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
@@ -38,8 +43,15 @@ export default function App() {
                 <Route path="account" element={<AccountPage />} />
                 <Route path="cart" element={<CartPage />} />
                 <Route path="checkout" element={<CheckoutPage />} />
-                <Route path="admin" element={<AdminPage />} />
                 <Route path="*" element={<NotFoundPage />} />
+              </Route>
+
+              <Route path="admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="products" element={<AdminProductsPage />} />
+                <Route path="rooms" element={<AdminRoomsPage />} />
+                <Route path="orders" element={<AdminOrdersPage />} />
+                <Route path="consultations" element={<AdminConsultationsPage />} />
               </Route>
             </Routes>
           </CatalogProvider>

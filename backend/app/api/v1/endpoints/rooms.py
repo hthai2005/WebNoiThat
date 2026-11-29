@@ -2,13 +2,14 @@
 Rooms endpoints.
 """
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_admin
 from app.db.session import get_db
 from app.models.room import Room
 from app.schemas.room import RoomCreate, RoomUpdate, RoomRead
+from app.services.image_service import process_and_save_image
 
 router = APIRouter(prefix="/rooms", tags=["Rooms"])
 
@@ -45,6 +46,22 @@ def update_room(room_id: int, payload: RoomUpdate, db: Session = Depends(get_db)
         raise HTTPException(status_code=404, detail="Room not found")
     for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(room, k, v)
+    db.commit()
+    db.refresh(room)
+    return room
+
+
+@router.post("/{room_id}/banner", response_model=RoomRead, dependencies=[Depends(get_current_admin)])
+async def upload_room_banner(
+    room_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    room = db.get(Room, room_id)
+    if not room:
+        raise HTTPException(status_code=404, detail="Room not found")
+    image_data = await process_and_save_image(file, subfolder="rooms", alt_text=room.name)
+    room.banner_image = image_data["webp_url"]
     db.commit()
     db.refresh(room)
     return room

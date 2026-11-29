@@ -64,13 +64,16 @@ def list_products(
     room_id: Optional[int] = None,
     category_id: Optional[int] = None,
     is_featured: Optional[bool] = None,
+    include_inactive: bool = False,
     search: Optional[str] = None,
     min_price: Optional[Decimal] = None,
     max_price: Optional[Decimal] = None,
     sort_by: Optional[str] = Query(None, pattern="^(newest|price_asc|price_desc)$"),
     db: Session = Depends(get_db),
 ):
-    q = db.query(Product).options(selectinload(Product.images)).filter(Product.is_active == True)
+    q = db.query(Product).options(selectinload(Product.images))
+    if not include_inactive:
+        q = q.filter(Product.is_active == True)
     if room_id:
         q = q.filter(Product.room_id == room_id)
     if category_id:
@@ -189,11 +192,59 @@ async def upload_product_image(
     return _load_product(db, product_id)
 
 
+@router.post("/{product_id}/images/batch", response_model=ProductRead, dependencies=[Depends(get_current_admin)])
+async def upload_product_images_batch(
+    product_id: int,
+    files: List[UploadFile] = File(...),
+    db: Session = Depends(get_db),
+):
+    product = _load_product(db, product_id)
+    has_primary = any(img.is_primary for img in product.images)
+    base_order = len(product.images)
+
+    for idx, file in enumerate(files):
+        image_data = await process_and_save_image(file, subfolder="products", alt_text=product.name)
+        is_first_primary = not has_primary and idx == 0
+        img = ProductImage(
+            product_id=product_id,
+            original_url=image_data["original_url"],
+            webp_url=image_data["webp_url"],
+            thumbnail_url=image_data["thumbnail_url"],
+            alt_text=image_data["alt_text"],
+            is_primary=is_first_primary,
+            sort_order=base_order + idx,
+        )
+        if is_first_primary:
+            has_primary = True
+        db.add(img)
+
+    db.commit()
+    return _load_product(db, product_id)
+
+
+@router.patch("/{product_id}/images/{image_id}/primary", response_model=ProductRead, dependencies=[Depends(get_current_admin)])
+def set_primary_product_image(product_id: int, image_id: int, db: Session = Depends(get_db)):
+    product = _load_product(db, product_id)
+    target = next((img for img in product.images if img.id == image_id), None)
+    if not target:
+        raise HTTPException(status_code=404, detail="Image not found")
+    for img in product.images:
+        img.is_primary = img.id == image_id
+    db.commit()
+    return _load_product(db, product_id)
+
+
 @router.delete("/{product_id}/images/{image_id}", status_code=204, dependencies=[Depends(get_current_admin)])
 def delete_product_image(product_id: int, image_id: int, db: Session = Depends(get_db)):
     img = db.get(ProductImage, image_id)
     if not img or img.product_id != product_id:
         raise HTTPException(status_code=404, detail="Image not found")
+    was_primary = img.is_primary
     db.delete(img)
     db.commit()
+    if was_primary:
+        remaining = db.query(ProductImage).filter(ProductImage.product_id == product_id).order_by(ProductImage.sort_order).first()
+        if remaining:
+            remaining.is_primary = True
+            db.commit()
 
