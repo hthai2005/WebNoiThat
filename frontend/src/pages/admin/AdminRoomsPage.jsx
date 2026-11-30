@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Pencil, Plus, Trash2, Upload, X } from 'lucide-react'
 import api from '../../services/api'
+import { useCatalog } from '../../context/CatalogContext'
 import { apiError } from '../../utils/format'
 import { mediaUrl } from '../../utils/media'
 import { ImageFallback } from '../../components/ui/ProductVisual'
@@ -18,6 +19,7 @@ function toSlug(str) {
 }
 
 export default function AdminRoomsPage() {
+  const { refreshRooms } = useCatalog()
   const [rooms, setRooms] = useState([])
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
@@ -82,6 +84,7 @@ export default function AdminRoomsPage() {
       }
       setFormOpen(false)
       loadRooms()
+      refreshRooms()
     } catch (err) {
       setError(apiError(err, 'Không lưu được phòng.'))
     } finally {
@@ -100,6 +103,7 @@ export default function AdminRoomsPage() {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       loadRooms()
+      refreshRooms()
     } catch (err) {
       setError(apiError(err, 'Không upload được ảnh banner.'))
     } finally {
@@ -112,6 +116,7 @@ export default function AdminRoomsPage() {
     try {
       await api.delete(`/api/v1/rooms/${room.id}`)
       loadRooms()
+      refreshRooms()
     } catch (err) {
       setError(apiError(err, 'Không xóa được phòng.'))
     }

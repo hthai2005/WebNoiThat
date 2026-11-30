@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import api from '../services/api'
 
 const CatalogContext = createContext({
@@ -6,6 +6,7 @@ const CatalogContext = createContext({
   roomsStatus: 'loading',
   categories: [],
   categoriesStatus: 'loading',
+  refreshRooms: () => {},
 })
 
 export function CatalogProvider({ children }) {
@@ -13,6 +14,18 @@ export function CatalogProvider({ children }) {
   const [roomsStatus, setRoomsStatus] = useState('loading')
   const [categories, setCategories] = useState([])
   const [categoriesStatus, setCategoriesStatus] = useState('loading')
+
+  const refreshRooms = useCallback(() => {
+    api
+      .get('/api/v1/rooms/')
+      .then((res) => {
+        setRooms(Array.isArray(res.data) ? res.data : [])
+        setRoomsStatus('ready')
+      })
+      .catch(() => {
+        setRoomsStatus('error')
+      })
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -44,7 +57,7 @@ export function CatalogProvider({ children }) {
   }, [])
 
   return (
-    <CatalogContext.Provider value={{ rooms, roomsStatus, categories, categoriesStatus }}>
+    <CatalogContext.Provider value={{ rooms, roomsStatus, categories, categoriesStatus, refreshRooms }}>
       {children}
     </CatalogContext.Provider>
   )
