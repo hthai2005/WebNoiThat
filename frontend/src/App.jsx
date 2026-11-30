@@ -20,6 +20,7 @@ import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminRoomsPage from './pages/admin/AdminRoomsPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
 import AdminConsultationsPage from './pages/admin/AdminConsultationsPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
@@ -52,6 +53,7 @@ export default function App() {
                 <Route path="rooms" element={<AdminRoomsPage />} />
                 <Route path="orders" element={<AdminOrdersPage />} />
                 <Route path="consultations" element={<AdminConsultationsPage />} />
+                <Route path="users" element={<AdminUsersPage />} />
               </Route>
             </Routes>
           </CatalogProvider>

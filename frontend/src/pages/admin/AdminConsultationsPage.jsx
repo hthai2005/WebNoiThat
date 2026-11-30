@@ -85,7 +85,7 @@ export default function AdminConsultationsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Styling Sessions</p>
+        <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Chăm sóc & Tư vấn</p>
         <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Tư vấn Trực tuyến</h1>
       </div>
 

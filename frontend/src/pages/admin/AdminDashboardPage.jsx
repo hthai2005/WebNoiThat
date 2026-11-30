@@ -52,7 +52,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Dashboard</p>
+          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Tổng quan</p>
           <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Tổng quan & Báo cáo</h1>
         </div>
 
@@ -99,7 +99,7 @@ export default function AdminDashboardPage() {
               <KpiCard
                 label="Tư vấn chờ phản hồi"
                 value={kpis.pending_consultations}
-                sub="Styling Sessions"
+                sub="Yêu cầu tư vấn không gian"
                 to="/admin/consultations"
               />
               <KpiCard
@@ -116,7 +116,7 @@ export default function AdminDashboardPage() {
               <div className="border border-line bg-cream p-6 lg:col-span-8">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[11px] tracking-[0.2em] text-muted uppercase">Revenue Trend</p>
+                    <p className="text-[11px] tracking-[0.2em] text-muted uppercase">Xu hướng doanh thu</p>
                     <h2 className="mt-1 font-serif text-2xl">Doanh thu {days} ngày gần nhất</h2>
                   </div>
                 </div>
@@ -147,7 +147,7 @@ export default function AdminDashboardPage() {
               {/* Category & Room Breakdown */}
               <div className="space-y-6 border border-line bg-cream p-6 lg:col-span-4">
                 <div>
-                  <p className="text-[11px] tracking-[0.2em] text-muted uppercase">By Category</p>
+                  <p className="text-[11px] tracking-[0.2em] text-muted uppercase">Phân bổ danh mục</p>
                   <h2 className="mt-1 font-serif text-2xl">Theo danh mục</h2>
                   {report.revenue_by_category.length === 0 ? (
                     <p className="mt-3 text-sm text-muted">Chưa có dữ liệu đơn đã thanh toán.</p>
@@ -164,7 +164,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="border-t border-line pt-5">
-                  <p className="text-[11px] tracking-[0.2em] text-muted uppercase">By Room</p>
+                  <p className="text-[11px] tracking-[0.2em] text-muted uppercase">Phân bổ không gian</p>
                   <h3 className="mt-1 font-serif text-xl">Theo không gian</h3>
                   {report.revenue_by_room.length === 0 ? (
                     <p className="mt-3 text-sm text-muted">Chưa có dữ liệu.</p>
@@ -186,7 +186,7 @@ export default function AdminDashboardPage() {
             <div className="border border-line bg-cream p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="text-[11px] tracking-[0.2em] text-wood uppercase">Inventory Alert</p>
+                  <p className="text-[11px] tracking-[0.2em] text-wood uppercase">Cảnh báo tồn kho</p>
                   <h2 className="mt-1 font-serif text-2xl">Sản phẩm sắp hết / hết hàng (≤ 5)</h2>
                 </div>
                 <Link

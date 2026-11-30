@@ -59,12 +59,19 @@ export default function RegisterPage() {
 
   return (
     <section className="mx-auto grid min-h-[70vh] max-w-[1440px] lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-cream px-12 py-16 lg:flex">
-        <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Thành viên mới</p>
-        <h1 className="max-w-sm font-serif text-6xl leading-[0.95]">
-          Một tài khoản cho ngôi nhà của bạn.
-        </h1>
-        <p className="max-w-xs text-sm text-muted">Đăng ký với vai trò khách hàng. Quản trị được cấp riêng.</p>
+      <div className="relative hidden overflow-hidden bg-cream lg:block">
+        <img
+          src="/images/register-bg.jpg"
+          alt="Không gian sống Mộc An"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="relative flex h-full flex-col justify-between bg-gradient-to-t from-ink/80 via-ink/35 to-ink/35 px-12 py-16 text-ivory">
+          <p className="text-[11px] tracking-[0.24em] text-ivory/85 uppercase">Thành viên mới</p>
+          <h1 className="max-w-sm font-serif text-6xl leading-[0.95]">
+            Một tài khoản cho ngôi nhà của bạn.
+          </h1>
+          <p className="max-w-xs text-sm text-ivory/90">Đăng ký với vai trò khách hàng. Quản trị được cấp riêng.</p>
+        </div>
       </div>
       <div className="px-5 py-16 sm:px-12 lg:py-20">
         <h1 className="font-serif text-5xl lg:hidden">Đăng ký</h1>

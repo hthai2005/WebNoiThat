@@ -11,7 +11,7 @@ export default function CartPage() {
 
   return (
     <section className="mx-auto max-w-[1100px] px-5 py-16 lg:py-24">
-      <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Shopping Bag</p>
+      <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Túi hàng</p>
       <h1 className="mt-3 font-serif text-5xl">Giỏ hàng</h1>
 
       {items.length === 0 ? (

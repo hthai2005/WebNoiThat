@@ -71,10 +71,11 @@ npm run dev
 
 ---
 
-## 4. Tài khoản Admin mẫu (sau khi chạy `seed.py`)
+## 4. Tài khoản mẫu (sau khi chạy `seed.py`)
 
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| **Admin** | `admin@fermliving.vn` | `Admin@12345` |
+| Vai trò | Email | Mật khẩu | Quyền hạn |
+|---|---|---|---|
+| **Admin** | `admin@fermliving.vn` | `Admin@12345` | Toàn quyền (Báo cáo, Sản phẩm, Phòng, Đơn hàng, Tư vấn, Users) |
+| **Staff** | `staff@mocan.vn` | `Staff@12345` | Xử lý Đơn hàng & Phản hồi Tư vấn khách hàng |
 
-> Bạn có thể đăng nhập tại `/login` để truy cập `/admin` và kiểm tra toàn bộ chức năng quản trị.
+> Bạn có thể đăng nhập tại `/login` để truy cập `/admin` (Admin) hoặc `/admin/orders` (Staff).

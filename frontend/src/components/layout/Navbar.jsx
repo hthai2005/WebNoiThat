@@ -9,7 +9,7 @@ const linkClass = ({ isActive }) =>
   `text-[13px] tracking-[0.16em] uppercase transition ${isActive ? 'text-wood' : 'text-ink hover:text-wood'}`
 
 export default function Navbar() {
-  const { user, isAdmin, logout } = useAuth()
+  const { user, isStaff, canAccessPortal, logout } = useAuth()
   const { count } = useCart()
   const { rooms, roomsStatus } = useRooms()
   const navigate = useNavigate()
@@ -18,6 +18,7 @@ export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [roomsOpen, setRoomsOpen] = useState(false)
   const [mobileRoomsOpen, setMobileRoomsOpen] = useState(false)
+  const portalPath = isStaff ? '/admin/orders' : '/admin'
 
   useEffect(() => {
     setQuery(params.get('q') || '')
@@ -46,7 +47,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ivory/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line bg-ivory shadow-xs">
       <div className="mx-auto flex h-[76px] max-w-[1440px] items-center gap-6 px-5 lg:px-10">
         <button
           type="button"
@@ -57,14 +58,14 @@ export default function Navbar() {
           <Menu strokeWidth={1.4} className="h-5 w-5" />
         </button>
 
-        <Link to="/" className="leading-none" aria-label="HTTT05 trang chủ">
-          <span className="block font-serif text-[1.7rem] tracking-[0.2em]">HTTT05</span>
+        <Link to="/" className="leading-none" aria-label="Mộc An trang chủ">
+          <span className="block font-serif text-[1.7rem] tracking-[0.2em]">MỘC AN</span>
           <span className="mt-1 block text-[10px] tracking-[0.34em] text-muted uppercase">Nội thất</span>
         </Link>
 
         <nav className="ml-6 hidden items-center gap-8 lg:flex">
           <NavLink to="/shop" className={linkClass}>
-            Shop
+            Cửa hàng
           </NavLink>
           <div
             className="relative"
@@ -77,7 +78,7 @@ export default function Navbar() {
               aria-expanded={roomsOpen}
               onClick={() => setRoomsOpen((open) => !open)}
             >
-              Rooms
+              Không gian
             </button>
             {roomsOpen && (
               <div className="absolute top-full left-0 z-50 w-64 pt-4">
@@ -104,14 +105,14 @@ export default function Navbar() {
             )}
           </div>
           <NavLink to="/inspiration" className={linkClass}>
-            Inspiration
+            Cảm hứng
           </NavLink>
           <NavLink to="/consultation" className={linkClass}>
             Tư vấn
           </NavLink>
-          {isAdmin && (
-            <NavLink to="/admin" className={linkClass}>
-              Admin
+          {canAccessPortal && (
+            <NavLink to={portalPath} className={linkClass}>
+              Quản trị
             </NavLink>
           )}
         </nav>
@@ -162,7 +163,7 @@ export default function Navbar() {
           className={`absolute top-0 left-0 flex h-full w-[min(88vw,380px)] flex-col bg-ivory transition-transform duration-300 ease-out ${drawerOpen ? 'translate-x-0' : '-translate-x-full'}`}
         >
           <div className="flex items-center justify-between border-b border-line px-5 py-5">
-            <p className="font-serif text-2xl tracking-[0.16em]">HTTT05</p>
+            <p className="font-serif text-2xl tracking-[0.16em]">MỘC AN</p>
             <button type="button" aria-label="Đóng" onClick={() => setDrawerOpen(false)}>
               <X strokeWidth={1.4} className="h-5 w-5" />
             </button>
@@ -181,14 +182,14 @@ export default function Navbar() {
           </form>
           <nav className="flex-1 overflow-y-auto px-5 py-4">
             <NavLink to="/shop" className="block py-3 font-serif text-3xl" onClick={() => setDrawerOpen(false)}>
-              Shop
+              Cửa hàng
             </NavLink>
             <button
               type="button"
               className="flex w-full items-center justify-between py-3 text-left font-serif text-3xl"
               onClick={() => setMobileRoomsOpen((open) => !open)}
             >
-              Rooms
+              Không gian
               <span className="text-sm tracking-[0.18em] text-muted uppercase">{mobileRoomsOpen ? 'Ẩn' : 'Mở'}</span>
             </button>
             {mobileRoomsOpen && (
@@ -209,14 +210,14 @@ export default function Navbar() {
               </div>
             )}
             <NavLink to="/inspiration" className="block py-3 font-serif text-3xl" onClick={() => setDrawerOpen(false)}>
-              Inspiration
+              Cảm hứng
             </NavLink>
             <NavLink to="/consultation" className="block py-3 font-serif text-3xl" onClick={() => setDrawerOpen(false)}>
               Tư vấn
             </NavLink>
-            {isAdmin && (
-              <NavLink to="/admin" className="block py-3 font-serif text-3xl" onClick={() => setDrawerOpen(false)}>
-                Admin
+            {canAccessPortal && (
+              <NavLink to={portalPath} className="block py-3 font-serif text-3xl" onClick={() => setDrawerOpen(false)}>
+                Quản trị
               </NavLink>
             )}
           </nav>

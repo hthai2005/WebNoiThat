@@ -57,6 +57,12 @@ export function AuthProvider({ children }) {
     [login],
   )
 
+  const updateProfile = useCallback(async (payload) => {
+    const { data } = await api.patch('/api/v1/users/me', payload)
+    setUser(data)
+    return data
+  }, [])
+
   const value = useMemo(
     () => ({
       user,
@@ -64,10 +70,13 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      updateProfile,
       isAdmin: user?.role === 'admin',
+      isStaff: user?.role === 'staff',
+      canAccessPortal: user?.role === 'admin' || user?.role === 'staff',
       isCustomer: user?.role === 'customer',
     }),
-    [user, loading, login, register, logout],
+    [user, loading, login, register, logout, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

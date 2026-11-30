@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import { formatPrice } from '../utils/format'
+import EditProfileModal from '../components/ui/EditProfileModal'
 
 const ORDER_STATUS_LABEL = {
   pending: 'Chờ xác nhận',
@@ -21,10 +22,12 @@ const CONSULT_STATUS_LABEL = {
 }
 
 export default function AccountPage() {
-  const { user, loading, logout, isAdmin } = useAuth()
+  const { user, loading, logout, isAdmin, isStaff, canAccessPortal } = useAuth()
   const [orders, setOrders] = useState([])
   const [consultations, setConsultations] = useState([])
   const [dataStatus, setDataStatus] = useState('idle')
+  const [editOpen, setEditOpen] = useState(false)
+  const [savedMsg, setSavedMsg] = useState('')
 
   useEffect(() => {
     if (!user) return
@@ -69,7 +72,9 @@ export default function AccountPage() {
 
   return (
     <section className="mx-auto max-w-4xl px-5 py-16 lg:py-24">
-      <p className="text-[11px] tracking-[0.24em] text-muted uppercase">{isAdmin ? 'Admin' : 'Customer'}</p>
+      <p className="text-[11px] tracking-[0.24em] text-muted uppercase">
+        {isAdmin ? 'Quản trị viên' : isStaff ? 'Nhân viên' : 'Khách hàng'}
+      </p>
       <h1 className="mt-3 font-serif text-5xl">{user.full_name}</h1>
       <dl className="mt-10 divide-y divide-line border-y border-line text-sm">
         <Row label="Email" value={user.email} />
@@ -77,9 +82,19 @@ export default function AccountPage() {
         <Row label="Địa chỉ" value={user.address || '—'} />
         <Row label="Vai trò" value={user.role} />
       </dl>
-      <div className="mt-8 flex flex-wrap gap-6">
-        {isAdmin && (
-          <Link to="/admin" className="text-[12px] tracking-[0.18em] text-wood uppercase">
+      <div className="mt-8 flex flex-wrap items-center gap-6">
+        <button
+          type="button"
+          onClick={() => {
+            setSavedMsg('')
+            setEditOpen(true)
+          }}
+          className="border border-ink px-5 py-2.5 text-[11px] tracking-[0.18em] uppercase transition hover:bg-ink hover:text-ivory"
+        >
+          Sửa thông tin
+        </button>
+        {canAccessPortal && (
+          <Link to={isStaff ? '/admin/orders' : '/admin'} className="text-[12px] tracking-[0.18em] text-wood uppercase">
             Vào trang quản trị
           </Link>
         )}
@@ -87,6 +102,13 @@ export default function AccountPage() {
           Đăng xuất
         </button>
       </div>
+      {savedMsg && <p className="mt-4 text-sm text-wood">{savedMsg}</p>}
+      {editOpen && (
+        <EditProfileModal
+          onClose={() => setEditOpen(false)}
+          onSuccess={() => setSavedMsg('Đã cập nhật thông tin tài khoản.')}
+        />
+      )}
 
       {/* Orders History */}
       <div className="mt-16 border-t border-line pt-12">
@@ -173,7 +195,7 @@ export default function AccountPage() {
                 {c.note && <p className="mt-3 text-sm text-muted">{c.note}</p>}
                 {c.admin_reply && (
                   <div className="mt-4 border-t border-line pt-3">
-                    <p className="text-[10px] tracking-[0.18em] text-wood uppercase">Phản hồi từ HTTT05</p>
+                    <p className="text-[10px] tracking-[0.18em] text-wood uppercase">Phản hồi từ Mộc An</p>
                     <p className="mt-1 text-sm">{c.admin_reply}</p>
                   </div>
                 )}

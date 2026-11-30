@@ -22,7 +22,13 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       const me = await login(email.trim(), password)
-      navigate(me.role === 'admin' ? '/admin' : params.get('next') || '/account', { replace: true })
+      const target =
+        me.role === 'admin'
+          ? '/admin'
+          : me.role === 'staff'
+            ? '/admin/orders'
+            : params.get('next') || '/account'
+      navigate(target, { replace: true })
     } catch (err) {
       setError(apiError(err, 'Email hoặc mật khẩu chưa đúng.'))
     } finally {
@@ -32,12 +38,19 @@ export default function LoginPage() {
 
   return (
     <section className="mx-auto grid min-h-[70vh] max-w-[1440px] lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-cream px-12 py-16 lg:flex">
-        <p className="text-[11px] tracking-[0.24em] uppercase text-muted">Tài khoản</p>
-        <h1 className="max-w-sm font-serif text-6xl leading-[0.95]">
-          Chào mừng trở lại atelier.
-        </h1>
-        <p className="max-w-xs text-sm text-muted">Đơn hàng, lịch tư vấn và những món đồ bạn đang cân nhắc.</p>
+      <div className="relative hidden overflow-hidden bg-cream lg:block">
+        <img
+          src="/images/login-bg.jpg"
+          alt="Không gian nội thất Mộc An"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="relative flex h-full flex-col justify-between bg-gradient-to-t from-ink/80 via-ink/35 to-ink/35 px-12 py-16 text-ivory">
+          <p className="text-[11px] tracking-[0.24em] text-ivory/85 uppercase">Tài khoản</p>
+          <h1 className="max-w-sm font-serif text-6xl leading-[0.95]">
+            Chào mừng trở lại Mộc An.
+          </h1>
+          <p className="max-w-xs text-sm text-ivory/90">Đơn hàng, lịch tư vấn và những món đồ bạn đang cân nhắc.</p>
+        </div>
       </div>
       <div className="px-5 py-16 sm:px-12 lg:py-24">
         <h1 className="font-serif text-5xl lg:hidden">Đăng nhập</h1>

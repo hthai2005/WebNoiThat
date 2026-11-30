@@ -5,7 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, selectinload
 
-from app.api.deps import get_current_user, get_current_admin, get_current_user_optional
+from app.api.deps import get_current_user, get_current_staff_or_admin, get_current_user_optional
 from app.db.session import get_db
 from app.models.order import Order, OrderItem, OrderStatus, PaymentMethod, PaymentStatus
 from app.models.product import Product
@@ -117,7 +117,7 @@ def my_orders(
     return PaginatedOrders(total=total, page=page, page_size=page_size, items=orders)
 
 
-@router.get("/", response_model=PaginatedOrders, dependencies=[Depends(get_current_admin)])
+@router.get("/", response_model=PaginatedOrders, dependencies=[Depends(get_current_staff_or_admin)])
 def list_all_orders(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -142,12 +142,12 @@ def get_order(
     db: Session = Depends(get_db),
 ):
     order = _load_order(db, order_id)
-    if current_user.role.value != "admin" and order.user_id != current_user.id:
+    if current_user.role.value not in ("admin", "staff") and order.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Access denied")
     return order
 
 
-@router.patch("/{order_id}/status", response_model=OrderRead, dependencies=[Depends(get_current_admin)])
+@router.patch("/{order_id}/status", response_model=OrderRead, dependencies=[Depends(get_current_staff_or_admin)])
 def update_order_status(order_id: int, payload: OrderStatusUpdate, db: Session = Depends(get_db)):
     order = _load_order(db, order_id)
     prev_status = order.status
@@ -176,7 +176,7 @@ def update_order_status(order_id: int, payload: OrderStatusUpdate, db: Session =
     return _load_order(db, order_id)
 
 
-@router.patch("/{order_id}/payment", response_model=OrderRead, dependencies=[Depends(get_current_admin)])
+@router.patch("/{order_id}/payment", response_model=OrderRead, dependencies=[Depends(get_current_staff_or_admin)])
 def update_order_payment(order_id: int, payload: OrderPaymentUpdate, db: Session = Depends(get_db)):
     order = _load_order(db, order_id)
     order.payment_status = payload.payment_status

@@ -95,7 +95,7 @@ export default function ShopPage() {
 
   return (
     <section className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-20">
-      <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Shop</p>
+      <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Cửa hàng</p>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-serif text-5xl">Bộ sưu tập</h1>
         {status === 'ready' && (
@@ -170,7 +170,7 @@ export default function ShopPage() {
         {filtersOpen && (
           <div className="mt-5 grid gap-6 border-t border-line pt-5 sm:grid-cols-3">
             <label className="block">
-              <span className="text-[11px] tracking-[0.18em] text-muted uppercase">Không gian (Room)</span>
+              <span className="text-[11px] tracking-[0.18em] text-muted uppercase">Không gian</span>
               <select
                 value={roomId}
                 onChange={(e) => updateParam('room', e.target.value)}

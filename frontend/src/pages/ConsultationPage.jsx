@@ -85,7 +85,7 @@ export default function ConsultationPage() {
     <div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
       <section className="grid gap-12 lg:grid-cols-2">
         <div>
-          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Styling Sessions</p>
+          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Tư vấn thiết kế</p>
           <h1 className="mt-4 font-serif text-5xl leading-tight sm:text-6xl">
             Kể cho chúng tôi về căn phòng.
           </h1>
@@ -174,7 +174,7 @@ export default function ConsultationPage() {
 
       {user && (
         <section className="mt-20 border-t border-line pt-14">
-          <p className="text-[11px] tracking-[0.24em] text-muted uppercase">History</p>
+          <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Lịch sử</p>
           <h2 className="mt-2 font-serif text-3xl sm:text-4xl">Lịch sử yêu cầu tư vấn</h2>
 
           {historyStatus === 'loading' && <p className="mt-6 text-sm text-muted">Đang tải lịch sử…</p>}
@@ -200,7 +200,7 @@ export default function ConsultationPage() {
                   {item.note && <p className="mt-4 text-sm text-muted">{item.note}</p>}
                   {item.admin_reply && (
                     <div className="mt-4 border-t border-line pt-4">
-                      <p className="text-[10px] tracking-[0.18em] text-wood uppercase">Phản hồi từ HTTT05</p>
+                      <p className="text-[10px] tracking-[0.18em] text-wood uppercase">Phản hồi từ Mộc An</p>
                       <p className="mt-1 text-sm">{item.admin_reply}</p>
                     </div>
                   )}

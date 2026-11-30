@@ -84,6 +84,25 @@ def seed():
     else:
         print(f"⏭  Admin already exists: {settings.ADMIN_EMAIL}")
 
+    # ---- Staff User ----
+    staff_email = "staff@mocan.vn"
+    staff = db.query(User).filter(User.email == staff_email).first()
+    if not staff:
+        staff = User(
+            full_name="Nhân viên Mộc An",
+            email=staff_email,
+            hashed_password=get_password_hash("Staff@12345"),
+            role=UserRole.staff,
+            phone="0909876543",
+            address="123 Nguyễn Huệ, Q.1, TP.HCM",
+            is_active=True,
+        )
+        db.add(staff)
+        db.commit()
+        print(f"✅ Staff created: {staff_email} / Staff@12345")
+    else:
+        print(f"⏭  Staff already exists: {staff_email}")
+
     # ---- Rooms ----
     rooms_data = [
         {"name": "Phòng Khách", "slug": "phong-khach", "description": "Không gian tiếp khách và nghỉ ngơi, nơi cả gia đình quây quần", "sort_order": 1},

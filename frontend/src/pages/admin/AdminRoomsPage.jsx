@@ -121,7 +121,7 @@ export default function AdminRoomsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Lookbook Spaces</p>
+          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Không gian trưng bày</p>
           <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Bộ sưu tập Phòng</h1>
         </div>
         <button

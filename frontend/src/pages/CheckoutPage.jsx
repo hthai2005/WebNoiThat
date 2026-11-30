@@ -11,13 +11,13 @@ const SHIPPING_FEE = 50000
 const PAYMENT_METHODS = [
   {
     id: 'mock_card',
-    label: 'Thẻ tín dụng giả lập (Mock Card)',
+    label: 'Thẻ tín dụng (Giả lập)',
     desc: 'Mô phỏng thanh toán trực tuyến qua thẻ Visa / Mastercard.',
     Icon: CreditCard,
   },
   {
     id: 'mock_banking',
-    label: 'Chuyển khoản QR giả lập (Mock Banking)',
+    label: 'Chuyển khoản QR (Giả lập)',
     desc: 'Quét mã QR ngân hàng và xác nhận giao dịch tức thì.',
     Icon: QrCode,
   },
@@ -183,8 +183,8 @@ export default function CheckoutPage() {
 
   return (
     <section className="mx-auto max-w-[1320px] px-5 py-14 lg:px-10 lg:py-20">
-      <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Checkout</p>
-      <h1 className="mt-3 font-serif text-5xl">Thanh toán</h1>
+      <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Thanh toán</p>
+      <h1 className="mt-3 font-serif text-5xl">Xác nhận đơn hàng</h1>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-12">
         {/* Left: Shipping & Payment Form */}
@@ -335,7 +335,7 @@ export default function CheckoutPage() {
           aria-modal="true"
         >
           <div className="w-full max-w-md border border-line bg-ivory p-7 shadow-2xl">
-            <p className="text-[11px] tracking-[0.22em] text-wood uppercase">Mock Payment Gateway</p>
+            <p className="text-[11px] tracking-[0.22em] text-wood uppercase">Cổng thanh toán giả lập</p>
             <h3 className="mt-2 font-serif text-3xl">
               {form.payment_method === 'mock_card' ? 'Thanh toán Thẻ (Giả lập)' : 'Chuyển khoản QR (Giả lập)'}
             </h3>
@@ -354,7 +354,7 @@ export default function CheckoutPage() {
                   <QrCode strokeWidth={1.2} className="h-24 w-24 text-ink" />
                 </div>
                 <p className="mt-3 text-xs text-muted">
-                  Ngân hàng: Vietcombank Demo • STK: 0123456789 • Nội dung: HTTT05 ORDER
+                  Ngân hàng: Vietcombank Demo • STK: 0123456789 • Nội dung: MOCAN ORDER
                 </p>
               </div>
             )}

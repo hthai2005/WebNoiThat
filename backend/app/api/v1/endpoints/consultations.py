@@ -6,7 +6,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_current_admin, get_current_user_optional
+from app.api.deps import get_current_user, get_current_staff_or_admin, get_current_user_optional
 from app.db.session import get_db
 from app.models.consultation import Consultation, ConsultationStatus
 from app.models.user import User
@@ -64,7 +64,7 @@ def my_consultations(
     return PaginatedConsultations(total=total, page=page, page_size=page_size, items=items)
 
 
-@router.get("/", response_model=PaginatedConsultations, dependencies=[Depends(get_current_admin)])
+@router.get("/", response_model=PaginatedConsultations, dependencies=[Depends(get_current_staff_or_admin)])
 def list_consultations(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -88,12 +88,12 @@ def get_consultation(
     c = db.get(Consultation, consultation_id)
     if not c:
         raise HTTPException(status_code=404, detail="Consultation not found")
-    if current_user.role.value != "admin" and c.user_id != current_user.id:
+    if current_user.role.value not in ("admin", "staff") and c.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Access denied")
     return c
 
 
-@router.patch("/{consultation_id}/reply", response_model=ConsultationRead, dependencies=[Depends(get_current_admin)])
+@router.patch("/{consultation_id}/reply", response_model=ConsultationRead, dependencies=[Depends(get_current_staff_or_admin)])
 def reply_consultation(
     consultation_id: int,
     payload: ConsultationAdminReply,

@@ -186,7 +186,7 @@ export default function ProductPage() {
 
         {/* Right: Product Info */}
         <div className="lg:col-span-5 lg:pt-4">
-          <p className="text-[11px] tracking-[0.22em] text-muted uppercase">{product.sku || 'HTTT05'}</p>
+          <p className="text-[11px] tracking-[0.22em] text-muted uppercase">{product.sku || 'MỘC AN'}</p>
           <h1 className="mt-3 font-serif text-5xl leading-tight">{product.name}</h1>
           <div className="mt-5 flex items-center justify-between gap-4">
             <p className="text-xl">{formatPrice(product.price)}</p>
@@ -256,7 +256,7 @@ export default function ProductPage() {
       {related.length > 0 && (
         <section className="border-t border-line bg-cream">
           <div className="mx-auto max-w-[1440px] px-5 py-16 lg:px-10 lg:py-24">
-            <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Complete the Room</p>
+            <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Gợi ý phối hợp</p>
             <h2 className="mt-3 font-serif text-4xl">Gợi ý cùng không gian</h2>
             <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((item) => (

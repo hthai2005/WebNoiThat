@@ -13,6 +13,7 @@ from app.db.base_class import Base
 
 class UserRole(str, enum.Enum):
     admin = "admin"
+    staff = "staff"
     customer = "customer"
 
 

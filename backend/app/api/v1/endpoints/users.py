@@ -47,12 +47,22 @@ def update_me(
     return current_user
 
 
-@router.patch("/{user_id}", response_model=UserRead, dependencies=[Depends(get_current_admin)])
-def update_user(user_id: int, payload: UserAdminUpdate, db: Session = Depends(get_db)):
+@router.patch("/{user_id}", response_model=UserRead)
+def update_user(
+    user_id: int,
+    payload: UserAdminUpdate,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     update_data = payload.model_dump(exclude_unset=True)
+    if user.id == current_admin.id:
+        if "role" in update_data and update_data["role"] != current_admin.role:
+            raise HTTPException(status_code=400, detail="Không thể tự thay đổi vai trò của chính mình")
+        if update_data.get("is_active") is False:
+            raise HTTPException(status_code=400, detail="Không thể tự khóa tài khoản của chính mình")
     if "password" in update_data:
         update_data["hashed_password"] = get_password_hash(update_data.pop("password"))
     for k, v in update_data.items():

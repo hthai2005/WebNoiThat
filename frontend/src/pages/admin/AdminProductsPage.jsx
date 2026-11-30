@@ -218,7 +218,7 @@ export default function AdminProductsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Catalog</p>
+          <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Danh mục sản phẩm</p>
           <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Sản phẩm & Hình ảnh</h1>
         </div>
         <button
@@ -533,7 +533,7 @@ export default function AdminProductsPage() {
                     onChange={(e) => setForm((f) => ({ ...f, is_featured: e.target.checked }))}
                     className="accent-wood"
                   />
-                  Sản phẩm nổi bật (Featured)
+                  Sản phẩm nổi bật
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -573,7 +573,7 @@ export default function AdminProductsPage() {
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-line bg-ivory p-6 sm:p-8">
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
-                <p className="text-[11px] tracking-[0.2em] text-wood uppercase">WebP Media Pipeline</p>
+                <p className="text-[11px] tracking-[0.2em] text-wood uppercase">Xử lý ảnh WebP</p>
                 <h2 className="mt-1 font-serif text-3xl">{imageProduct.name}</h2>
               </div>
               <button type="button" onClick={() => setImageProduct(null)}>

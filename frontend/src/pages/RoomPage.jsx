@@ -97,7 +97,7 @@ export default function RoomPage() {
         )}
         <div className="relative flex min-h-[46vh] items-end bg-gradient-to-t from-ink/55 via-ink/20 to-transparent px-5 py-12 lg:px-10">
           <div className="max-w-2xl text-ivory">
-            <p className="text-[11px] tracking-[0.24em] uppercase">Shop by Room</p>
+            <p className="text-[11px] tracking-[0.24em] uppercase">Không gian sống</p>
             <h1 className="mt-3 font-serif text-5xl sm:text-6xl">{room.name}</h1>
             {room.description && <p className="mt-4 max-w-lg text-ivory/90">{room.description}</p>}
           </div>

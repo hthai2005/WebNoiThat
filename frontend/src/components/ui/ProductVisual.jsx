@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { productImageSrc } from '../../utils/media'
 
-export function ImageFallback({ label = 'HTTT05', className = '' }) {
+export function ImageFallback({ label = 'MỘC AN', className = '' }) {
   return (
     <div className={`flex h-full w-full items-center justify-center bg-cream ${className}`}>
       <div className="px-6 text-center">
-        <p className="font-serif text-5xl text-wood/80">H</p>
+        <p className="font-serif text-5xl text-wood/80">M</p>
         <p className="mt-2 text-[10px] tracking-[0.28em] text-muted uppercase">{label}</p>
       </div>
     </div>

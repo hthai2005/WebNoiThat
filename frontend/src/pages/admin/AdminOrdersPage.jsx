@@ -84,7 +84,7 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Orders</p>
+        <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Đơn đặt hàng</p>
         <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Quản lý Đơn hàng</h1>
       </div>
 

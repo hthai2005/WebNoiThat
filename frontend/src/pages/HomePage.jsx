@@ -49,12 +49,12 @@ export default function HomePage() {
     <div>
       <section className="grid min-h-[calc(100vh-118px)] lg:grid-cols-12">
         <div className="flex flex-col justify-end bg-ivory px-5 py-14 sm:px-10 lg:col-span-5 lg:px-12 lg:py-16">
-          <p className="text-[11px] tracking-[0.28em] text-wood uppercase">Lookbook 2026</p>
+          <p className="text-[11px] tracking-[0.28em] text-wood uppercase">Bộ sưu tập 2026</p>
           <h1 className="mt-5 max-w-md font-serif text-5xl leading-[0.95] font-medium sm:text-6xl lg:text-[4.6rem]">
             Không gian sống, được chăm chút từng đường nét.
           </h1>
           <p className="mt-6 max-w-sm text-base leading-relaxed text-muted">
-            Bộ sưu tập nội thất Bắc Âu của HTTT05 — linen, gỗ sồi, walnut và ánh sáng dịu.
+            Bộ sưu tập nội thất Bắc Âu của Mộc An — vải lanh, gỗ sồi, óc chó và ánh sáng dịu.
           </p>
           <Link
             to="/shop"
@@ -65,7 +65,7 @@ export default function HomePage() {
         </div>
         <div className="relative min-h-[62vw] bg-cream lg:col-span-7 lg:min-h-0">
           {heroFailed ? (
-            <ImageFallback label="Lookbook" className="absolute inset-0" />
+            <ImageFallback label="Mộc An" className="absolute inset-0" />
           ) : (
             <img
               src={HERO_IMAGE}
@@ -81,7 +81,7 @@ export default function HomePage() {
         <Reveal>
           <div className="flex items-end justify-between gap-6">
             <div>
-              <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Shop by Room</p>
+              <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Theo không gian</p>
               <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Chọn theo không gian</h2>
             </div>
             <Link to="/shop" className="hidden text-[11px] tracking-[0.2em] text-wood uppercase sm:inline">
@@ -129,7 +129,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-28">
           <Reveal>
             <div className="max-w-xl">
-              <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Featured Pieces</p>
+              <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Sản phẩm chọn lọc</p>
               <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Sản phẩm nổi bật</h2>
             </div>
           </Reveal>
@@ -153,21 +153,28 @@ export default function HomePage() {
 
       <section className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-20 lg:grid-cols-2 lg:px-10 lg:py-28">
         <Reveal>
-          <div className="aspect-[5/4] bg-[#E7DDD2] p-8 sm:p-12">
-            <p className="font-serif text-6xl leading-none text-ink/80 sm:text-7xl">Atelier</p>
-            <p className="mt-8 max-w-xs text-sm leading-relaxed text-muted">
-              Một buổi trao đổi ngắn để hiểu ánh sáng, vật liệu và cách bạn thực sự sống trong nhà.
-            </p>
+          <div className="relative aspect-[5/4] overflow-hidden bg-[#E7DDD2]">
+            <img
+              src="/images/atelier.jpg"
+              alt="Xưởng thiết kế Mộc An — mẫu gỗ sồi, vải linen và gốm thủ công"
+              className="absolute inset-0 h-full w-full object-cover transition duration-700 hover:scale-[1.03]"
+            />
+            <div className="relative flex h-full flex-col justify-end bg-gradient-to-t from-ink/80 via-ink/30 to-transparent p-8 sm:p-12">
+              <p className="font-serif text-5xl leading-none text-ivory sm:text-6xl">Xưởng Mộc An</p>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-ivory/90">
+                Một buổi trao đổi ngắn để hiểu ánh sáng, vật liệu và cách bạn thực sự sống trong nhà.
+              </p>
+            </div>
           </div>
         </Reveal>
         <Reveal delay={120}>
           <div className="lg:pl-8">
-            <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Interior Consultation</p>
+            <p className="text-[11px] tracking-[0.24em] text-wood uppercase">Tư vấn không gian</p>
             <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl">
               Đặt lịch tư vấn thiết kế không gian.
             </h2>
             <p className="mt-5 max-w-md leading-relaxed text-muted">
-              Chia sẻ phòng bạn muốn làm mới, ngân sách và ngày thuận tiện. Đội ngũ HTTT05 sẽ phản hồi để sắp xếp buổi gặp.
+              Chia sẻ phòng bạn muốn làm mới, ngân sách và ngày thuận tiện. Đội ngũ Mộc An sẽ phản hồi để sắp xếp buổi gặp.
             </p>
             <Link
               to="/consultation"
