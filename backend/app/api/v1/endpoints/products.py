@@ -68,7 +68,7 @@ def list_products(
     search: Optional[str] = None,
     min_price: Optional[Decimal] = None,
     max_price: Optional[Decimal] = None,
-    sort_by: Optional[str] = Query(None, pattern="^(newest|price_asc|price_desc)$"),
+    sort_by: Optional[str] = Query(None, pattern="^(featured|newest|price_asc|price_desc)$"),
     db: Session = Depends(get_db),
 ):
     q = db.query(Product).options(selectinload(Product.images))
@@ -87,14 +87,16 @@ def list_products(
     if max_price is not None:
         q = q.filter(Product.price <= max_price)
 
-    order_clause = Product.id.desc()
-    if sort_by == "price_asc":
-        order_clause = Product.price.asc()
+    order_clause = (Product.id.desc(),)
+    if sort_by == "featured":
+        order_clause = (Product.is_featured.desc(), Product.id.desc())
+    elif sort_by == "price_asc":
+        order_clause = (Product.price.asc(),)
     elif sort_by == "price_desc":
-        order_clause = Product.price.desc()
+        order_clause = (Product.price.desc(),)
 
     total = q.count()
-    products = q.order_by(order_clause).offset((page - 1) * page_size).limit(page_size).all()
+    products = q.order_by(*order_clause).offset((page - 1) * page_size).limit(page_size).all()
     items = [_to_list_item(p) for p in products]
     return PaginatedProducts(total=total, page=page, page_size=page_size, items=items)
 

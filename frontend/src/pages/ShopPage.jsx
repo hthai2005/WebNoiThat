@@ -16,6 +16,7 @@ const PRICE_RANGES = [
 
 const SORT_OPTIONS = [
   { id: 'newest', label: 'Mới nhất' },
+  { id: 'featured', label: 'Nổi bật' },
   { id: 'price_asc', label: 'Giá tăng dần' },
   { id: 'price_desc', label: 'Giá giảm dần' },
 ]
@@ -50,7 +51,8 @@ export default function ShopPage() {
         params: {
           page,
           page_size: 12,
-          sort_by: sortBy,
+          sort_by: sortBy === 'featured' ? 'newest' : sortBy,
+          ...(sortBy === 'featured' ? { is_featured: true } : {}),
           ...(q ? { search: q } : {}),
           ...(roomId ? { room_id: Number(roomId) } : {}),
           ...(categoryId ? { category_id: Number(categoryId) } : {}),

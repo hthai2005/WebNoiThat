@@ -128,9 +128,14 @@ export default function HomePage() {
       <section className="bg-cream">
         <div className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-28">
           <Reveal>
-            <div className="max-w-xl">
-              <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Sản phẩm chọn lọc</p>
-              <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Sản phẩm nổi bật</h2>
+            <div className="flex items-end justify-between gap-6">
+              <div className="max-w-xl">
+                <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Sản phẩm chọn lọc</p>
+                <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Sản phẩm nổi bật</h2>
+              </div>
+              <Link to="/shop?sort=featured" className="hidden text-[11px] tracking-[0.2em] text-wood uppercase sm:inline">
+                Xem thêm
+              </Link>
             </div>
           </Reveal>
           <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -148,6 +153,16 @@ export default function HomePage() {
               </Reveal>
             ))}
           </div>
+          {productStatus === 'ready' && products.length > 0 && (
+            <div className="mt-12 text-center">
+              <Link
+                to="/shop?sort=featured"
+                className="inline-flex border border-ink px-7 py-3.5 text-[12px] tracking-[0.22em] uppercase transition hover:bg-ink hover:text-ivory"
+              >
+                Xem thêm sản phẩm nổi bật
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

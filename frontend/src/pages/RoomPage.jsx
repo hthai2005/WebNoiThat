@@ -10,6 +10,7 @@ import { mediaUrl } from '../utils/media'
 
 const SORT_OPTIONS = [
   { id: 'newest', label: 'Mới nhất' },
+  { id: 'featured', label: 'Nổi bật' },
   { id: 'price_asc', label: 'Giá tăng dần' },
   { id: 'price_desc', label: 'Giá giảm dần' },
 ]
@@ -41,7 +42,8 @@ export default function RoomPage() {
         params: {
           room_id: room.id,
           page_size: 24,
-          sort_by: sortBy,
+          sort_by: sortBy === 'featured' ? 'newest' : sortBy,
+          ...(sortBy === 'featured' ? { is_featured: true } : {}),
           ...(categoryId ? { category_id: Number(categoryId) } : {}),
         },
       })
