@@ -8,6 +8,45 @@ import ProductCard from '../components/product/ProductCard'
 import ProductVisual from '../components/ui/ProductVisual'
 import { Bone } from '../components/ui/Skeleton'
 
+const COLOR_OPTIONS = [
+  { id: 'linen-cream', label: 'Kem Linen', hex: '#E8DFD3' },
+  { id: 'natural-oak', label: 'Gỗ Sồi Tự Nhiên', hex: '#C8A97E' },
+  { id: 'walnut-brown', label: 'Óc Chó Nâu Trầm', hex: '#5C4033' },
+  { id: 'stone-grey', label: 'Xám Đá', hex: '#7A7872' },
+  { id: 'charcoal', label: 'Đen Than', hex: '#2B2927' },
+]
+
+function getCapacityOptions(product) {
+  if (!product) return []
+  const text = `${product.slug || ''} ${product.name || ''} ${product.category?.slug || ''}`.toLowerCase()
+
+  if (text.includes('ban-an') || text.includes('bàn ăn')) {
+    return [
+      { id: '2-4', label: '2–4 người', hint: 'Ø100 cm · Gia đình nhỏ' },
+      { id: '4-6', label: '4–6 người', hint: 'Ø120 cm · Tiêu chuẩn' },
+      { id: '6-8', label: '6–8 người', hint: 'Ø150 cm · Tiếp khách' },
+    ]
+  }
+
+  if (text.includes('sofa')) {
+    return [
+      { id: '2', label: '2 người', hint: 'Băng 2 chỗ · Gọn nhẹ' },
+      { id: '3', label: '3 người', hint: 'Băng 3 chỗ · Tiêu chuẩn' },
+      { id: '4-5', label: '4–5 người', hint: 'Băng rộng / Chữ L' },
+    ]
+  }
+
+  if (text.includes('giuong') || text.includes('giường')) {
+    return [
+      { id: '1', label: '1 người', hint: 'Single · 120 × 200 cm' },
+      { id: '2-queen', label: '2 người (Queen)', hint: '160 × 200 cm' },
+      { id: '2-king', label: '2+ người (King)', hint: '180 × 200 cm' },
+    ]
+  }
+
+  return []
+}
+
 export default function ProductPage() {
   const { slug } = useParams()
   const { addItem } = useCart()
@@ -19,6 +58,9 @@ export default function ProductPage() {
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [selectedColor, setSelectedColor] = useState(COLOR_OPTIONS[0])
+  const [selectedSize, setSelectedSize] = useState(null)
+  const [zoom, setZoom] = useState({ active: false, x: 50, y: 50 })
 
   useEffect(() => {
     let activeRequest = true
@@ -34,6 +76,8 @@ export default function ProductPage() {
         const prod = res.data
         setProduct(prod)
         setActive(0)
+        const capOpts = getCapacityOptions(prod)
+        setSelectedSize(capOpts[1] || capOpts[0] || null)
         setStatus('ready')
 
         if (prod.room_id) {
@@ -95,6 +139,8 @@ export default function ProductPage() {
   const images = [...(product.images || [])].sort((a, b) => a.sort_order - b.sort_order)
   const current = images[active] || null
   const outOfStock = product.stock_quantity <= 0
+  const capacityOptions = getCapacityOptions(product)
+  const activeSize = selectedSize || capacityOptions[0] || null
 
   function prevImage() {
     if (images.length <= 1) return
@@ -106,9 +152,25 @@ export default function ProductPage() {
     setActive((i) => (i + 1) % images.length)
   }
 
+  function handleZoomMove(e) {
+    if (!current) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100))
+    const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100))
+    setZoom({ active: true, x, y })
+  }
+
+  function handleZoomLeave() {
+    setZoom((prev) => ({ ...prev, active: false }))
+  }
+
   function handleAdd() {
     if (outOfStock) return
-    const ok = addItem({ ...product, primary_image: current || images[0] || null }, quantity)
+    const ok = addItem(
+      { ...product, primary_image: current || images[0] || null },
+      quantity,
+      { color: selectedColor.label, size: activeSize ? activeSize.label : '' },
+    )
     if (!ok) return
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1600)
@@ -119,19 +181,38 @@ export default function ProductPage() {
       <section className="mx-auto grid max-w-[1440px] gap-10 px-5 py-12 lg:grid-cols-12 lg:px-10 lg:py-16">
         {/* Left: High-Res Gallery */}
         <div className="lg:col-span-7">
-          <div className="group relative aspect-[4/5] overflow-hidden bg-cream sm:aspect-[5/4]">
+          <div
+            className="group relative aspect-[4/5] overflow-hidden bg-cream sm:aspect-[5/4]"
+            onMouseEnter={() => current && setZoom((prev) => ({ ...prev, active: true }))}
+            onMouseMove={handleZoomMove}
+            onMouseLeave={handleZoomLeave}
+          >
             <button
               type="button"
               onClick={() => current && setLightboxOpen(true)}
               className="block h-full w-full cursor-zoom-in text-left"
               aria-label="Phóng to ảnh sản phẩm"
             >
-              <ProductVisual
-                image={current}
-                alt={current?.alt_text || product.name}
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.02]"
-              />
+              <div
+                className="h-full w-full transition-transform duration-200 ease-out will-change-transform"
+                style={{
+                  transformOrigin: `${zoom.x}% ${zoom.y}%`,
+                  transform: zoom.active && current ? 'scale(2.1)' : 'scale(1)',
+                }}
+              >
+                <ProductVisual
+                  image={current}
+                  alt={current?.alt_text || product.name}
+                  className="h-full w-full object-cover"
+                />
+              </div>
             </button>
+
+            {current && (
+              <span className="pointer-events-none absolute bottom-4 left-4 bg-ivory/90 px-3 py-1.5 text-[10px] tracking-[0.18em] text-ink uppercase transition-opacity duration-200">
+                {zoom.active ? 'Đang phóng to chi tiết' : 'Di chuột để soi chi tiết'}
+              </span>
+            )}
 
             {current && (
               <button
@@ -214,6 +295,77 @@ export default function ProductPage() {
 
           {product.description && (
             <p className="mt-6 leading-relaxed text-muted">{product.description}</p>
+          )}
+
+          {/* Color Selection */}
+          <div className="mt-8 border-t border-line pt-6">
+            <div className="flex items-center justify-between text-xs">
+              <span className="tracking-[0.18em] text-muted uppercase">Màu sắc</span>
+              <span className="font-medium text-ink">{selectedColor.label}</span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {COLOR_OPTIONS.map((color) => {
+                const isSelected = selectedColor.id === color.id
+                return (
+                  <button
+                    key={color.id}
+                    type="button"
+                    onClick={() => setSelectedColor(color)}
+                    title={color.label}
+                    aria-label={`Chọn màu ${color.label}`}
+                    aria-pressed={isSelected}
+                    className={`flex items-center gap-2 border px-3 py-1.5 text-xs transition ${
+                      isSelected
+                        ? 'border-ink bg-cream text-ink'
+                        : 'border-line text-muted hover:border-ink/50 hover:text-ink'
+                    }`}
+                  >
+                    <span
+                      className="h-4 w-4 rounded-full border border-ink/20"
+                      style={{ backgroundColor: color.hex }}
+                    />
+                    <span>{color.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Size by Capacity (chỉ hiển thị cho sản phẩm tính theo đầu người) */}
+          {capacityOptions.length > 0 && (
+            <div className="mt-6">
+              <div className="flex items-center justify-between text-xs">
+                <span className="tracking-[0.18em] text-muted uppercase">Kích cỡ (theo đầu người)</span>
+                <span className="font-medium text-ink">{activeSize?.label}</span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2.5">
+                {capacityOptions.map((size) => {
+                  const isSelected = activeSize?.id === size.id
+                  return (
+                    <button
+                      key={size.id}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      aria-pressed={isSelected}
+                      className={`border px-3 py-2.5 text-left transition ${
+                        isSelected
+                          ? 'border-ink bg-ink text-ivory'
+                          : 'border-line text-ink hover:border-ink/60'
+                      }`}
+                    >
+                      <span className="block text-sm font-medium">{size.label}</span>
+                      <span
+                        className={`mt-0.5 block text-[11px] ${
+                          isSelected ? 'text-ivory/75' : 'text-muted'
+                        }`}
+                      >
+                        {size.hint}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           )}
 
           {/* Quantity & Add to Cart */}

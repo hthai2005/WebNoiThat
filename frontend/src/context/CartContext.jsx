@@ -23,18 +23,26 @@ export function CartProvider({ children }) {
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
   const value = useMemo(() => {
-    function addItem(product, quantity = 1) {
+    function getLineKey(item) {
+      return item.lineKey || `${item.id}__${item.color || ''}__${item.size || ''}`
+    }
+
+    function addItem(product, quantity = 1, options = {}) {
       const stock = typeof product.stock_quantity === 'number' ? product.stock_quantity : null
       if (stock !== null && stock <= 0) return false
 
+      const color = options.color || product.color || ''
+      const size = options.size || product.size || ''
+      const lineKey = `${product.id}__${color}__${size}`
+
       setItems((prev) => {
-        const existing = prev.find((item) => item.id === product.id)
+        const existing = prev.find((item) => getLineKey(item) === lineKey)
         if (existing) {
           const maxQty = stock ?? existing.stock_quantity ?? 999
           const nextQty = Math.min(existing.quantity + quantity, maxQty)
           return prev.map((item) =>
-            item.id === product.id
-              ? { ...item, quantity: nextQty, stock_quantity: maxQty }
+            getLineKey(item) === lineKey
+              ? { ...item, lineKey, quantity: nextQty, stock_quantity: maxQty }
               : item,
           )
         }
@@ -42,11 +50,14 @@ export function CartProvider({ children }) {
         return [
           ...prev,
           {
+            lineKey,
             id: product.id,
             slug: product.slug,
             name: product.name,
             price: Number(product.price) || 0,
             material: product.material || '',
+            color,
+            size,
             stock_quantity: stock,
             image:
               product.primary_image ||
@@ -60,19 +71,23 @@ export function CartProvider({ children }) {
       return true
     }
 
-    function updateQuantity(id, quantity) {
+    function updateQuantity(lineKeyOrId, quantity) {
       setItems((prev) => {
-        if (quantity <= 0) return prev.filter((item) => item.id !== id)
+        if (quantity <= 0) {
+          return prev.filter((item) => getLineKey(item) !== lineKeyOrId && item.id !== lineKeyOrId)
+        }
         return prev.map((item) => {
-          if (item.id !== id) return item
+          if (getLineKey(item) !== lineKeyOrId && item.id !== lineKeyOrId) return item
           const maxQty = typeof item.stock_quantity === 'number' ? item.stock_quantity : 999
           return { ...item, quantity: Math.min(quantity, maxQty) }
         })
       })
     }
 
-    function removeItem(id) {
-      setItems((prev) => prev.filter((item) => item.id !== id))
+    function removeItem(lineKeyOrId) {
+      setItems((prev) =>
+        prev.filter((item) => getLineKey(item) !== lineKeyOrId && item.id !== lineKeyOrId),
+      )
     }
 
     function clearCart() {

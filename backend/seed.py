@@ -36,12 +36,29 @@ except Exception:
     HAS_IMAGE_SERVICE = False
 
 
-def get_seed_images_for_product(seed_dir: str, product_index: int):
+def get_seed_image_by_slug(seed_dir: str, subdir: str, slug: str):
+    """Look for <slug>.(jpg|jpeg|png|webp) inside seed_images/<subdir>/."""
+    folder = os.path.join(seed_dir, subdir)
+    if not os.path.exists(folder):
+        return None
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        candidate = os.path.join(folder, f"{slug}{ext}")
+        if os.path.exists(candidate):
+            return candidate
+    return None
+
+
+def get_seed_images_for_product(seed_dir: str, product_index: int, slug: str = ""):
     """
-    Looks for images in seed_images/ directory.
-    Naming convention: 01.jpg, 02.jpg ... or product names.
+    Looks for images in seed_images/products/<slug>.* first,
+    then falls back to round-robin in seed_images/.
     Returns list of image paths.
     """
+    if slug:
+        matched = get_seed_image_by_slug(seed_dir, "products", slug)
+        if matched:
+            return [matched]
+
     if not os.path.exists(seed_dir):
         return []
     
@@ -123,6 +140,23 @@ def seed():
             print(f"✅ Room: {r.name}")
         else:
             print(f"⏭  Room exists: {r.name}")
+
+        if HAS_IMAGE_SERVICE and not r.banner_image:
+            banner_path = get_seed_image_by_slug(seed_images_dir, "rooms", r.slug)
+            if banner_path:
+                try:
+                    img_data = process_local_image(
+                        banner_path,
+                        subfolder="rooms",
+                        alt_text=r.name,
+                    )
+                    r.banner_image = img_data["webp_url"]
+                    db.commit()
+                    db.refresh(r)
+                    print(f"   📷 Room banner attached: {os.path.basename(banner_path)}")
+                except Exception as e:
+                    print(f"   ⚠️  Could not process room banner {banner_path}: {e}")
+
         rooms[r_data["slug"]] = r
 
     # ---- Categories ----
@@ -285,25 +319,26 @@ def seed():
     for idx, p_data in enumerate(products_data):
         existing = db.query(Product).filter(Product.slug == p_data["slug"]).first()
         if existing:
+            product = existing
             print(f"⏭  Product exists: {p_data['name']}")
-            continue
+        else:
+            room = rooms.get(p_data.pop("room_slug"))
+            cat = cats.get(p_data.pop("category_slug"))
 
-        room = rooms.get(p_data.pop("room_slug"))
-        cat = cats.get(p_data.pop("category_slug"))
+            product = Product(
+                **p_data,
+                room_id=room.id if room else None,
+                category_id=cat.id if cat else None,
+            )
+            db.add(product)
+            db.commit()
+            db.refresh(product)
+            print(f"✅ Product: {product.name} (SKU: {product.sku})")
 
-        product = Product(
-            **p_data,
-            room_id=room.id if room else None,
-            category_id=cat.id if cat else None,
-        )
-        db.add(product)
-        db.commit()
-        db.refresh(product)
-        print(f"✅ Product: {product.name} (SKU: {product.sku})")
-
-        # --- Process seed images if available ---
-        if HAS_IMAGE_SERVICE:
-            image_paths = get_seed_images_for_product(seed_images_dir, idx)
+        # --- Process seed images if available and product has no images yet ---
+        has_images = db.query(ProductImage).filter(ProductImage.product_id == product.id).first() is not None
+        if HAS_IMAGE_SERVICE and not has_images:
+            image_paths = get_seed_images_for_product(seed_images_dir, idx, product.slug)
             for img_idx, img_path in enumerate(image_paths):
                 try:
                     img_data = process_local_image(

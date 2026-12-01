@@ -28,11 +28,12 @@ export default function CartPage() {
         <div className="mt-10">
           <ul className="divide-y divide-line border-y border-line">
             {items.map((item) => {
+              const key = item.lineKey || `${item.id}__${item.color || ''}__${item.size || ''}`
               const atMax =
                 typeof item.stock_quantity === 'number' && item.quantity >= item.stock_quantity
               return (
                 <li
-                  key={item.id}
+                  key={key}
                   className="grid grid-cols-[88px_1fr] gap-4 py-6 sm:grid-cols-[120px_1fr_auto] sm:items-center"
                 >
                   <Link to={`/products/${item.slug}`} className="aspect-[4/5] overflow-hidden bg-cream">
@@ -43,12 +44,19 @@ export default function CartPage() {
                       {item.name}
                     </Link>
                     {item.material && <p className="mt-1 text-sm text-muted">{item.material}</p>}
+                    {(item.color || item.size) && (
+                      <p className="mt-1 text-xs tracking-wide text-wood">
+                        {[item.color && `Màu: ${item.color}`, item.size && `Kích cỡ: ${item.size}`]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    )}
                     <p className="mt-2 text-sm">{formatPrice(item.price)}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       <button
                         type="button"
                         className="h-8 w-8 border border-line"
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        onClick={() => updateQuantity(key, item.quantity - 1)}
                         aria-label="Giảm số lượng"
                       >
                         −
@@ -58,7 +66,7 @@ export default function CartPage() {
                         type="button"
                         disabled={atMax}
                         className="h-8 w-8 border border-line disabled:opacity-30"
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        onClick={() => updateQuantity(key, item.quantity + 1)}
                         aria-label="Tăng số lượng"
                       >
                         +
@@ -66,7 +74,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         className="ml-2 text-[11px] tracking-[0.16em] text-muted uppercase hover:text-ink"
-                        onClick={() => removeItem(item.id)}
+                        onClick={() => removeItem(key)}
                       >
                         Xóa
                       </button>

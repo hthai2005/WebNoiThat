@@ -70,12 +70,26 @@ export default function CheckoutPage() {
     setGatewayError('')
     setSubmitting(true)
     try {
+      const variantNotes = items
+        .filter((item) => item.color || item.size)
+        .map((item) => {
+          const opts = [item.color && `Màu: ${item.color}`, item.size && `Kích cỡ: ${item.size}`]
+            .filter(Boolean)
+            .join(', ')
+          return `${item.name} (${opts})`
+        })
+      const baseNote = form.note.trim()
+      const combinedNote =
+        variantNotes.length > 0
+          ? [baseNote, `Tùy chọn: ${variantNotes.join(' | ')}`].filter(Boolean).join('\n')
+          : baseNote
+
       const payload = {
         shipping_name: form.shipping_name.trim(),
         shipping_phone: form.shipping_phone.trim(),
         shipping_email: form.shipping_email.trim() || null,
         shipping_address: form.shipping_address.trim(),
-        note: form.note.trim() || null,
+        note: combinedNote || null,
         payment_method: form.payment_method,
         payment_status: paymentStatus,
         items: items.map((item) => ({

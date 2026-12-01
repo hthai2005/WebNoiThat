@@ -48,7 +48,7 @@
 ```powershell
 cd d:\WebNoiThat\backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1 ( source .venv/Scripts/activate)
 pip install -r requirements.txt
 
 # Tạo bảng và seed dữ liệu mẫu
@@ -57,7 +57,7 @@ alembic upgrade head
 python seed.py
 
 # Chạy FastAPI server
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uvicorn main:app --reload --host 0.0.0.0 --port 8000 
 ```
 - Swagger API Docs: [http://localhost:8000/docs](http://localhost:8000/docs)
 
